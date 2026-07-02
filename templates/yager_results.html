@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Yager KMKK - Hasil Analisis{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Beranda</a></li>
+                <li class="breadcrumb-item active">Yager KMKK</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="text-center">
+            <i class="bi bi-people-fill display-4 text-primary mb-3"></i>
+            <h1 class="fw-bold">Metodologi Ronald R. Yager</h1>
+            <p class="text-muted fs-5">Pengambilan Keputusan Kelompok Multi Kriteria Kualitatif</p>
+        </div>
+    </div>
+</div>
+
+<!-- Hasil Evaluasi Individu -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-lines-fill me-2"></i>1. Hasil Evaluasi Individu Tiap Pakar
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for expert, projects in results.individual_evaluations.items() %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">{{ expert }}</h6>
+                            </div>
+                            <div class="card-body">
+                                {% for project_name, score in projects.items() %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>{{ project_name }}</span>
+                                    <span class="badge bg-secondary">{{ results.scale_map[score] }} ({{ score }})</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Urutan Pendapat Pakar -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-sort-down me-2"></i>2. Urutan Menurun Pendapat Pakar Tiap Proyek
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for project, sorted_ratings in results.sorted_opinions.items() %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">{{ project }}</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2">
+                                    <strong>Kualitatif:</strong> {{ results.sorted_qualitative[project] | join(', ') }}
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Numerik:</strong> {{ sorted_ratings | join(', ') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hasil Akhir Agregasi -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up me-2"></i>3. Hasil Akhir Agregasi Keputusan Kelompok
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-3">
+                    <strong>Nilai Q:</strong> {{ results.q_values|join(', ') }}
+                </div>
+                <div class="row">
+                    {% for project, score in results.group_results.items() %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 {% if project == results.best_project %}border-success{% endif %}">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">{{ project }}</h5>
+                                <h2 class="text-primary mb-2">{{ results.scale_map[score] }}</h2>
+                                <p class="text-muted mb-0">Skor: {{ score }}</p>
+                                {% if project == results.best_project %}
+                                <div class="mt-2">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="bi bi-trophy-fill me-1"></i>TERBAIK
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart-line me-2"></i>Visualisasi Hasil Yager KMKK
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="yagerRankingChart" width="800" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-book me-2"></i>Penjelasan Lengkap Yager KMKK
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Bagaimana Yager menghasilkan rekomendasi</h6>
+                <p>Yager KMKK mengumpulkan pendapat pakar dalam bentuk skala kualitatif/kuantitatif, kemudian melakukan agregasi untuk menentukan proyek terbaik berdasarkan konsensus kelompok.</p>
+                <ul>
+                    <li><strong>Evaluasi Individu:</strong> Setiap pakar memberikan penilaian untuk setiap alternatif atau proyek.</li>
+                    <li><strong>Pengurutan Pendapat:</strong> Hasil penilaian diurutkan sehingga preferensi setiap pakar terlihat jelas.</li>
+                    <li><strong>Skor Agregat:</strong> Digunakan nilai-Q dan agregasi kelompok untuk menghasilkan skor akhir.</li>
+                    <li><strong>Best Project:</strong> Alternatif dengan nilai agregat tertinggi menunjukkan pilihan terbaik di mata kelompok.</li>
+                </ul>
+                <p class="mb-0 small text-muted">Untuk setiap kasus, semakin konsisten pendapat pakar dan semakin tinggi skor agregat, semakin kuat rekomendasi proyek tersebut.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kesimpulan -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>Kesimpulan
+                </h4>
+                <p class="fs-5 mb-0">
+                    Proyek paling layak dipilih adalah <strong>{{ results.best_project }}</strong> 
+                    dengan nilai <strong>{{ results.scale_map[results.group_results[results.best_project]] }} 
+                    ({{ results.group_results[results.best_project] }})</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if results data is available
+    const groupResults = {{ results.group_results|tojson if results and results.group_results else '{}' }};
+    const scaleMap = {{ results.scale_map|tojson if results and results.scale_map else '{}' }};
+    
+    if (groupResults && Object.keys(groupResults).length > 0) {
+        // Yager Ranking Chart
+        const yagerCtx = document.getElementById('yagerRankingChart').getContext('2d');
+        const labels = Object.keys(groupResults);
+        const scores = Object.values(groupResults);
+        
+        const yagerChart = new Chart(yagerCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Skor Yager KMKK',
+                    data: scores,
+                    backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                    borderColor: 'rgba(99, 102, 241, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const score = context.parsed.y;
+                                return 'Skor: ' + score + ' (' + (scaleMap[score] || 'Unknown') + ')';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Skor Yager KMKK'
+                        },
+                        ticks: {
+                            stepSize: 1,
+                            min: 1,
+                            max: 7
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Alternatif'
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        // Hide chart section if no data
+        const chartCard = document.querySelector('#yagerRankingChart').closest('.card');
+        if (chartCard) {
+            chartCard.style.display = 'none';
+        }
+    }
+});
+</script>
+{% endblock %}

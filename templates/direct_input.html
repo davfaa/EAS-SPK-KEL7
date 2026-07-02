@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}Input Nilai Langsung - {{ project.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .input-grid {
+        display: grid;
+        grid-template-columns: 200px repeat({{ criteria|length }}, 1fr);
+        gap: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .input-header {
+        font-weight: 600;
+        padding: 12px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .alternative-name {
+        font-weight: 600;
+        padding: 12px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+    .value-input {
+        padding: 8px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    .value-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+    }
+
+    .value-input.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+    }
+
+    .criterion-header {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        transform: rotate(180deg);
+        font-weight: 600;
+        padding: 12px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+    }
+
+    .input-instructions {
+        background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        border: 1px solid #bbdefb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .input-instructions h6 {
+        color: #1565c0;
+        margin-bottom: 0.5rem;
+    }
+
+    .input-instructions ul {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+
+    .input-instructions li {
+        margin-bottom: 0.25rem;
+        color: #424242;
+    }
+
+    .quick-fill-btn {
+        margin-bottom: 1rem;
+    }
+
+    .validation-feedback {
+        font-size: 0.8rem;
+        margin-top: 4px;
+    }
+
+    .validation-feedback.valid {
+        color: #198754;
+    }
+
+    .validation-feedback.invalid {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('project_detail', project_id=project.id) }}">{{ project.name }}</a></li>
+                <li class="breadcrumb-item active">Input Nilai Langsung</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card p-4 mb-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-grid-3x3-gap display-4 text-success mb-3"></i>
+                <h2 class="fw-bold">Input Nilai Alternatif Langsung</h2>
+                <p class="text-muted">
+                    Proyek: <strong>{{ project.name }}</strong><br>
+                    Masukkan nilai skor untuk setiap alternatif pada setiap kriteria
+                </p>
+            </div>
+
+            <div class="input-instructions">
+                <h6><i class="bi bi-lightbulb me-2"></i>Cara Penggunaan:</h6>
+                <ul>
+                    <li><strong>Benefit Criteria:</strong> Semakin tinggi nilai, semakin baik (contoh: kualitas, kecepatan, kepuasan)</li>
+                    <li><strong>Cost Criteria:</strong> Semakin rendah nilai, semakin baik (contoh: harga, biaya, jarak)</li>
+                    <li>Gunakan skala yang konsisten untuk setiap kriteria (0-100, 1-10, dll)</li>
+                    <li>Kosongkan field jika data tidak tersedia</li>
+                    <li>Klik "Isi Contoh" untuk melihat format pengisian</li>
+                </ul>
+            </div>
+
+            <div class="quick-fill-btn">
+                <button type="button" class="btn btn-outline-info" onclick="fillExampleData()">
+                    <i class="bi bi-magic me-1"></i>Isi Contoh Data
+                </button>
+                <button type="button" class="btn btn-outline-warning ms-2" onclick="clearAllData()">
+                    <i class="bi bi-eraser me-1"></i>Hapus Semua
+                </button>
+            </div>
+
+            <form method="POST" id="direct-input-form">
+                <div class="input-grid">
+                    <!-- Header row -->
+                    <div></div>
+                    {% for criterion in criteria %}
+                    <div class="input-header">
+                        {{ criterion.name }}
+                        <br>
+                        <small class="opacity-75">
+                            {% set type_info = criterion.type_info %}
+                            {% if type_info %}
+                                {% if type_info.is_benefit %}Benefit{% else %}Cost{% endif %}
+                            {% else %}
+                                Benefit
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Data rows -->
+                    {% for alternative in alternatives %}
+                    <div class="alternative-name">
+                        <i class="bi bi-circle-fill text-info me-2"></i>
+                        {{ alternative.name }}
+                    </div>
+                    {% for criterion in criteria %}
+                    <div>
+                        <input type="number"
+                               step="0.01"
+                               class="form-control value-input"
+                               name="value_{{ alternative.id }}_{{ criterion.id }}"
+                               id="value_{{ alternative.id }}_{{ criterion.id }}"
+                               placeholder="0"
+                               value="{{ existing_values.get(alternative.id|string ~ '_' ~ criterion.id|string, '') }}"
+                               oninput="validateInput(this)"
+                               onblur="validateInput(this)">
+                        <div class="validation-feedback" id="feedback_{{ alternative.id }}_{{ criterion.id }}"></div>
+                    </div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+
+                <div class="text-center">
+                    <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                        <button type="submit" class="btn btn-success btn-lg px-5" id="submit-btn">
+                            <i class="bi bi-check-circle me-2"></i>Simpan Nilai
+                        </button>
+                        <a href="{{ url_for('project_detail', project_id=project.id) }}" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="bi bi-arrow-left me-1"></i>Kembali
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card p-3 bg-light">
+            <h6 class="text-muted mb-2">
+                <i class="bi bi-info-circle me-1"></i>Tips Input Data
+            </h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-success">✓ Rekomendasi:</h6>
+                    <ul class="text-muted small mb-0">
+                        <li>Gunakan skala yang sama untuk kriteria serupa</li>
+                        <li>Periksa kembali data sebelum menyimpan</li>
+                        <li>Manfaatkan validasi real-time untuk menghindari kesalahan</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-warning">⚠ Perhatian:</h6>
+                    <ul class="text-muted small mb-0">
+                        <li>Data akan menggantikan perbandingan pairwise sebelumnya</li>
+                        <li>Metode AHP akan menggunakan data ini untuk perhitungan</li>
+                        <li>Pastikan semua nilai sudah benar sebelum lanjut ke analisis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let isFormValid = true;
+
+function validateInput(input) {
+    const value = input.value.trim();
+    const feedback = document.getElementById('feedback_' + input.id.split('_').slice(1).join('_'));
+
+    // Reset validation
+    input.classList.remove('is-invalid');
+    feedback.className = 'validation-feedback';
+    feedback.textContent = '';
+
+    if (value === '') {
+        // Empty is allowed
+        return true;
+    }
+
+    const numValue = parseFloat(value);
+    if (isNaN(numValue)) {
+        input.classList.add('is-invalid');
+        feedback.className = 'validation-feedback invalid';
+        feedback.textContent = 'Harus berupa angka';
+        return false;
+    }
+
+    if (numValue < 0) {
+        input.classList.add('is-invalid');
+        feedback.className = 'validation-feedback invalid';
+        feedback.textContent = 'Tidak boleh negatif';
+        return false;
+    }
+
+    if (numValue > 1000000) {
+        input.classList.add('is-invalid');
+        feedback.className = 'validation-feedback invalid';
+        feedback.textContent = 'Nilai terlalu besar';
+        return false;
+    }
+
+    feedback.className = 'validation-feedback valid';
+    feedback.textContent = '✓ Valid';
+    return true;
+}
+
+function validateAllInputs() {
+    const inputs = document.querySelectorAll('.value-input');
+    let allValid = true;
+
+    inputs.forEach(input => {
+        if (!validateInput(input)) {
+            allValid = false;
+        }
+    });
+
+    isFormValid = allValid;
+    updateSubmitButton();
+    return allValid;
+}
+
+function updateSubmitButton() {
+    const submitBtn = document.getElementById('submit-btn');
+    if (isFormValid) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Simpan Nilai';
+    } else {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>Perbaiki Data Dulu';
+    }
+}
+
+function fillExampleData() {
+    const inputs = Array.from(document.querySelectorAll('.value-input'));
+    if (inputs.length === 0) {
+        return;
+    }
+
+    const criteriaCount = {{ criteria|length }} || 1;
+    inputs.forEach((input, index) => {
+        const rowIndex = Math.floor(index / criteriaCount);
+        const colIndex = index % criteriaCount;
+        const baseValue = 70 + rowIndex * 5 + colIndex * 3;
+        input.value = baseValue.toFixed(2);
+        validateInput(input);
+    });
+
+    validateAllInputs();
+}
+
+function clearAllData() {
+    const inputs = document.querySelectorAll('.value-input');
+    inputs.forEach(input => {
+        input.value = '';
+        validateInput(input);
+    });
+    validateAllInputs();
+}
+
+// Form submission handler
+document.getElementById('direct-input-form').addEventListener('submit', function(e) {
+    if (!validateAllInputs()) {
+        e.preventDefault();
+        alert('Mohon perbaiki data yang tidak valid sebelum menyimpan.');
+        return false;
+    }
+
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Menyimpan...';
+});
+
+// Initialize validation on page load
+document.addEventListener('DOMContentLoaded', function() {
+    validateAllInputs();
+});
+</script>
+{% endblock %}

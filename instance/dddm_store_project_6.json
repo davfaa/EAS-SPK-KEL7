@@ -1,0 +1,264 @@
+{
+  "reactor_data": [
+    {
+      "reactor": "ZenBook Pro 14",
+      "technology_readiness": 56.0,
+      "safety_score": 56.0,
+      "capital_cost_usd_kw": 44.0,
+      "waste_reduction": 56.0,
+      "fuel_efficiency": 56.0,
+      "grid_flexibility": 56.0,
+      "deployment_year": 2030.0,
+      "local_supply_chain": 56.0,
+      "regulatory_complexity": 44.0,
+      "public_acceptance": 56.0
+    },
+    {
+      "reactor": "MacBook Pro M5",
+      "technology_readiness": 62.0,
+      "safety_score": 62.0,
+      "capital_cost_usd_kw": 38.0,
+      "waste_reduction": 62.0,
+      "fuel_efficiency": 62.0,
+      "grid_flexibility": 62.0,
+      "deployment_year": 2031.0,
+      "local_supply_chain": 62.0,
+      "regulatory_complexity": 38.0,
+      "public_acceptance": 62.0
+    },
+    {
+      "reactor": "Dell XPS 15",
+      "technology_readiness": 68.0,
+      "safety_score": 68.0,
+      "capital_cost_usd_kw": 32.0,
+      "waste_reduction": 68.0,
+      "fuel_efficiency": 68.0,
+      "grid_flexibility": 68.0,
+      "deployment_year": 2032.0,
+      "local_supply_chain": 68.0,
+      "regulatory_complexity": 32.0,
+      "public_acceptance": 68.0
+    },
+    {
+      "reactor": "ThinkPad P1 Gen 9",
+      "technology_readiness": 74.0,
+      "safety_score": 74.0,
+      "capital_cost_usd_kw": 26.0,
+      "waste_reduction": 74.0,
+      "fuel_efficiency": 74.0,
+      "grid_flexibility": 74.0,
+      "deployment_year": 2033.0,
+      "local_supply_chain": 74.0,
+      "regulatory_complexity": 26.0,
+      "public_acceptance": 74.0
+    }
+  ],
+  "energy_demand": [
+    {
+      "year": 2000.0,
+      "demand_twh": 98.04
+    },
+    {
+      "year": 2001.0,
+      "demand_twh": 106.16
+    },
+    {
+      "year": 2002.0,
+      "demand_twh": 113.04
+    },
+    {
+      "year": 2003.0,
+      "demand_twh": 117.39
+    },
+    {
+      "year": 2004.0,
+      "demand_twh": 124.78
+    },
+    {
+      "year": 2005.0,
+      "demand_twh": 132.89
+    },
+    {
+      "year": 2006.0,
+      "demand_twh": 138.0
+    },
+    {
+      "year": 2007.0,
+      "demand_twh": 148.4
+    },
+    {
+      "year": 2008.0,
+      "demand_twh": 155.9
+    },
+    {
+      "year": 2009.0,
+      "demand_twh": 162.87
+    },
+    {
+      "year": 2010.0,
+      "demand_twh": 177.56
+    },
+    {
+      "year": 2011.0,
+      "demand_twh": 191.88
+    },
+    {
+      "year": 2012.0,
+      "demand_twh": 208.96
+    },
+    {
+      "year": 2013.0,
+      "demand_twh": 225.18
+    },
+    {
+      "year": 2014.0,
+      "demand_twh": 237.55
+    },
+    {
+      "year": 2015.0,
+      "demand_twh": 243.29
+    },
+    {
+      "year": 2016.0,
+      "demand_twh": 258.24
+    },
+    {
+      "year": 2017.0,
+      "demand_twh": 266.95
+    },
+    {
+      "year": 2018.0,
+      "demand_twh": 285.29
+    },
+    {
+      "year": 2019.0,
+      "demand_twh": 297.12
+    },
+    {
+      "year": 2020.0,
+      "demand_twh": 293.37
+    },
+    {
+      "year": 2021.0,
+      "demand_twh": 310.33
+    },
+    {
+      "year": 2022.0,
+      "demand_twh": 334.34
+    },
+    {
+      "year": 2023.0,
+      "demand_twh": 351.49
+    },
+    {
+      "year": 2024.0,
+      "demand_twh": 372.5
+    }
+  ],
+  "sources": [
+    {
+      "source_type": "project",
+      "source_name": "Data proyek: Pemilihan Laptop Tim Dev 2026",
+      "row_count": 4,
+      "columns": [
+        "reactor",
+        "technology_readiness",
+        "safety_score",
+        "capital_cost_usd_kw",
+        "waste_reduction",
+        "fuel_efficiency",
+        "grid_flexibility",
+        "deployment_year",
+        "local_supply_chain",
+        "regulatory_complexity",
+        "public_acceptance"
+      ],
+      "imported_at": "2026-06-24T15:43:29"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-24T15:44:26"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T15:44:26"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T15:44:26"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-24T15:57:34"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T15:57:34"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T15:57:34"
+    }
+  ],
+  "last_updated": "2026-06-24T15:57:34"
+}

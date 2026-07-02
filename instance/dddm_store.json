@@ -1,0 +1,324 @@
+{
+  "reactor_data": [
+    {
+      "reactor": "Sodium-cooled Fast Reactor",
+      "technology_readiness": 82,
+      "safety_score": 78,
+      "capital_cost_usd_kw": 5800,
+      "waste_reduction": 86,
+      "fuel_efficiency": 88,
+      "grid_flexibility": 68,
+      "deployment_year": 2034,
+      "local_supply_chain": 54,
+      "regulatory_complexity": 70,
+      "public_acceptance": 58
+    },
+    {
+      "reactor": "Very High Temperature Reactor",
+      "technology_readiness": 76,
+      "safety_score": 84,
+      "capital_cost_usd_kw": 6200,
+      "waste_reduction": 62,
+      "fuel_efficiency": 74,
+      "grid_flexibility": 72,
+      "deployment_year": 2036,
+      "local_supply_chain": 49,
+      "regulatory_complexity": 66,
+      "public_acceptance": 61
+    },
+    {
+      "reactor": "Molten Salt Reactor",
+      "technology_readiness": 69,
+      "safety_score": 88,
+      "capital_cost_usd_kw": 5400,
+      "waste_reduction": 82,
+      "fuel_efficiency": 83,
+      "grid_flexibility": 80,
+      "deployment_year": 2038,
+      "local_supply_chain": 43,
+      "regulatory_complexity": 74,
+      "public_acceptance": 64
+    },
+    {
+      "reactor": "Gas-cooled Fast Reactor",
+      "technology_readiness": 58,
+      "safety_score": 76,
+      "capital_cost_usd_kw": 6900,
+      "waste_reduction": 78,
+      "fuel_efficiency": 81,
+      "grid_flexibility": 70,
+      "deployment_year": 2039,
+      "local_supply_chain": 39,
+      "regulatory_complexity": 79,
+      "public_acceptance": 55
+    },
+    {
+      "reactor": "Lead-cooled Fast Reactor",
+      "technology_readiness": 64,
+      "safety_score": 82,
+      "capital_cost_usd_kw": 6000,
+      "waste_reduction": 80,
+      "fuel_efficiency": 84,
+      "grid_flexibility": 66,
+      "deployment_year": 2037,
+      "local_supply_chain": 45,
+      "regulatory_complexity": 72,
+      "public_acceptance": 57
+    },
+    {
+      "reactor": "Supercritical Water Reactor",
+      "technology_readiness": 71,
+      "safety_score": 74,
+      "capital_cost_usd_kw": 5200,
+      "waste_reduction": 58,
+      "fuel_efficiency": 70,
+      "grid_flexibility": 76,
+      "deployment_year": 2035,
+      "local_supply_chain": 52,
+      "regulatory_complexity": 64,
+      "public_acceptance": 59
+    }
+  ],
+  "energy_demand": [
+    {
+      "year": 2000.0,
+      "demand_twh": 98.04
+    },
+    {
+      "year": 2001.0,
+      "demand_twh": 106.16
+    },
+    {
+      "year": 2002.0,
+      "demand_twh": 113.04
+    },
+    {
+      "year": 2003.0,
+      "demand_twh": 117.39
+    },
+    {
+      "year": 2004.0,
+      "demand_twh": 124.78
+    },
+    {
+      "year": 2005.0,
+      "demand_twh": 132.89
+    },
+    {
+      "year": 2006.0,
+      "demand_twh": 138.0
+    },
+    {
+      "year": 2007.0,
+      "demand_twh": 148.4
+    },
+    {
+      "year": 2008.0,
+      "demand_twh": 155.9
+    },
+    {
+      "year": 2009.0,
+      "demand_twh": 162.87
+    },
+    {
+      "year": 2010.0,
+      "demand_twh": 177.56
+    },
+    {
+      "year": 2011.0,
+      "demand_twh": 191.88
+    },
+    {
+      "year": 2012.0,
+      "demand_twh": 208.96
+    },
+    {
+      "year": 2013.0,
+      "demand_twh": 225.18
+    },
+    {
+      "year": 2014.0,
+      "demand_twh": 237.55
+    },
+    {
+      "year": 2015.0,
+      "demand_twh": 243.29
+    },
+    {
+      "year": 2016.0,
+      "demand_twh": 258.24
+    },
+    {
+      "year": 2017.0,
+      "demand_twh": 266.95
+    },
+    {
+      "year": 2018.0,
+      "demand_twh": 285.29
+    },
+    {
+      "year": 2019.0,
+      "demand_twh": 297.12
+    },
+    {
+      "year": 2020.0,
+      "demand_twh": 293.37
+    },
+    {
+      "year": 2021.0,
+      "demand_twh": 310.33
+    },
+    {
+      "year": 2022.0,
+      "demand_twh": 334.34
+    },
+    {
+      "year": 2023.0,
+      "demand_twh": 351.49
+    },
+    {
+      "year": 2024.0,
+      "demand_twh": 372.5
+    }
+  ],
+  "sources": [
+    {
+      "source_type": "sample",
+      "source_name": "Dataset awal Gen IV dan kebutuhan energi Indonesia",
+      "row_count": 11,
+      "columns": [
+        "reactor",
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-24T14:46:28"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-24T14:46:35"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T14:46:35"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T14:46:35"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-24T14:47:43"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T14:47:43"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-24T14:47:43"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-07-02T11:26:47"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-07-02T11:26:48"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-07-02T11:26:48"
+    }
+  ],
+  "last_updated": "2026-07-02T11:26:48"
+}

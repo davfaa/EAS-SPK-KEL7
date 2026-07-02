@@ -1,0 +1,278 @@
+{
+  "reactor_data": [
+    {
+      "reactor": "AP1000 (PWR)",
+      "technology_readiness": 57.5,
+      "safety_score": 57.5,
+      "capital_cost_usd_kw": 42.5,
+      "waste_reduction": 57.5,
+      "fuel_efficiency": 57.5,
+      "grid_flexibility": 57.5,
+      "deployment_year": 2030,
+      "local_supply_chain": 57.5,
+      "regulatory_complexity": 42.5,
+      "public_acceptance": 57.5
+    },
+    {
+      "reactor": "NuScale (SMR)",
+      "technology_readiness": 65.0,
+      "safety_score": 65.0,
+      "capital_cost_usd_kw": 35.0,
+      "waste_reduction": 65.0,
+      "fuel_efficiency": 65.0,
+      "grid_flexibility": 65.0,
+      "deployment_year": 2031,
+      "local_supply_chain": 65.0,
+      "regulatory_complexity": 35.0,
+      "public_acceptance": 65.0
+    },
+    {
+      "reactor": "HTGR",
+      "technology_readiness": 72.5,
+      "safety_score": 72.5,
+      "capital_cost_usd_kw": 27.5,
+      "waste_reduction": 72.5,
+      "fuel_efficiency": 72.5,
+      "grid_flexibility": 72.5,
+      "deployment_year": 2032,
+      "local_supply_chain": 72.5,
+      "regulatory_complexity": 27.5,
+      "public_acceptance": 72.5
+    },
+    {
+      "": "0.2"
+    },
+    {
+      "": "0.25"
+    },
+    {
+      "": "0.22"
+    },
+    {
+      "": "0.28"
+    },
+    {
+      "": "0.3"
+    },
+    {
+      "": "0.35"
+    }
+  ],
+  "energy_demand": [
+    {
+      "year": 2000.0,
+      "demand_twh": 98.04
+    },
+    {
+      "year": 2001.0,
+      "demand_twh": 106.16
+    },
+    {
+      "year": 2002.0,
+      "demand_twh": 113.04
+    },
+    {
+      "year": 2003.0,
+      "demand_twh": 117.39
+    },
+    {
+      "year": 2004.0,
+      "demand_twh": 124.78
+    },
+    {
+      "year": 2005.0,
+      "demand_twh": 132.89
+    },
+    {
+      "year": 2006.0,
+      "demand_twh": 138.0
+    },
+    {
+      "year": 2007.0,
+      "demand_twh": 148.4
+    },
+    {
+      "year": 2008.0,
+      "demand_twh": 155.9
+    },
+    {
+      "year": 2009.0,
+      "demand_twh": 162.87
+    },
+    {
+      "year": 2010.0,
+      "demand_twh": 177.56
+    },
+    {
+      "year": 2011.0,
+      "demand_twh": 191.88
+    },
+    {
+      "year": 2012.0,
+      "demand_twh": 208.96
+    },
+    {
+      "year": 2013.0,
+      "demand_twh": 225.18
+    },
+    {
+      "year": 2014.0,
+      "demand_twh": 237.55
+    },
+    {
+      "year": 2015.0,
+      "demand_twh": 243.29
+    },
+    {
+      "year": 2016.0,
+      "demand_twh": 258.24
+    },
+    {
+      "year": 2017.0,
+      "demand_twh": 266.95
+    },
+    {
+      "year": 2018.0,
+      "demand_twh": 285.29
+    },
+    {
+      "year": 2019.0,
+      "demand_twh": 297.12
+    },
+    {
+      "year": 2020.0,
+      "demand_twh": 293.37
+    },
+    {
+      "year": 2021.0,
+      "demand_twh": 310.33
+    },
+    {
+      "year": 2022.0,
+      "demand_twh": 334.34
+    },
+    {
+      "year": 2023.0,
+      "demand_twh": 351.49
+    },
+    {
+      "year": 2024.0,
+      "demand_twh": 372.5
+    }
+  ],
+  "sources": [
+    {
+      "source_type": "project",
+      "source_name": "Data proyek: pemilihan reaktor nuklir",
+      "row_count": 3,
+      "columns": [
+        "reactor",
+        "technology_readiness",
+        "safety_score",
+        "capital_cost_usd_kw",
+        "waste_reduction",
+        "fuel_efficiency",
+        "grid_flexibility",
+        "deployment_year",
+        "local_supply_chain",
+        "regulatory_complexity",
+        "public_acceptance"
+      ],
+      "imported_at": "2026-06-25T06:52:16"
+    },
+    {
+      "source_type": "excel",
+      "source_name": "dddm_big_data_dataset.xlsx",
+      "row_count": 6,
+      "columns": [
+        ""
+      ],
+      "imported_at": "2026-06-25T06:52:31"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-06-25T06:52:47"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-25T06:52:48"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-06-25T06:52:49"
+    },
+    {
+      "source_type": "api",
+      "source_name": "Our World in Data (energy demand)",
+      "row_count": 25,
+      "columns": [
+        "year",
+        "demand_twh"
+      ],
+      "imported_at": "2026-07-02T16:35:03"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (population)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-07-02T16:35:03"
+    },
+    {
+      "source_type": "api",
+      "source_name": "World Bank (electricity access)",
+      "row_count": 20,
+      "columns": [
+        "indicator",
+        "country",
+        "countryiso3code",
+        "date",
+        "value",
+        "unit",
+        "obs_status",
+        "decimal"
+      ],
+      "imported_at": "2026-07-02T16:35:03"
+    }
+  ],
+  "last_updated": "2026-07-02T16:35:03"
+}

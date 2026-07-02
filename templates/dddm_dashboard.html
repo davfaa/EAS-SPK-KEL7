@@ -1,0 +1,659 @@
+{% extends "base.html" %}
+
+{% block title %}{% if active_project %}DDDM Analytics - {{ active_project.name }}{% else %}DDDM Big Data Analytics - Gen IV Nuclear{% endif %}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .kpi-tile {
+        min-height: 132px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 18px;
+        background: #ffffff;
+    }
+
+    .kpi-tile .value {
+        font-size: 1.7rem;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    .chart-box {
+        position: relative;
+        height: 320px;
+    }
+
+    .small-chart {
+        height: 260px;
+    }
+
+    .decision-rank {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: 800;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set is_project_dashboard = active_project is not none %}
+{% set case_name = active_project.name if is_project_dashboard else 'Reaktor Nuklir Generasi IV' %}
+{% set alternative_label = 'Alternatif Proyek' if is_project_dashboard else 'Alternatif Reaktor' %}
+{% set item_label = 'Alternatif' if is_project_dashboard else 'Reaktor' %}
+{% set data_option_label = 'Dataset Alternatif Proyek' if is_project_dashboard else 'Dataset Reaktor' %}
+{% set trend_option_label = 'Dataset Tren/Pendukung' if is_project_dashboard else 'Dataset Kebutuhan Energi' %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Beranda</a></li>
+                <li class="breadcrumb-item active">DDDM Big Data Analytics</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold mb-1">
+            <i class="bi bi-cpu me-2 text-primary"></i>DDDM Analytics - {{ case_name }}
+        </h1>
+        {% if is_project_dashboard %}
+        <p class="text-muted mb-0">Dashboard data-driven untuk ranking alternatif, tren pendukung, risiko, skenario, dan rekomendasi berdasarkan kasus proyek {{ active_project.name }}.</p>
+        {% else %}
+        <p class="text-muted mb-0">Dashboard data-driven untuk ranking reaktor, forecasting energi Indonesia 2040, risiko, skenario, dan rekomendasi kebijakan.</p>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        {% if active_project %}
+        <form method="POST" action="{{ url_for('dddm.sync_project', project_id=active_project.id) }}">
+            <button class="btn btn-success">
+                <i class="bi bi-arrow-repeat me-2"></i>Sinkronkan ke {{ active_project.name }}
+            </button>
+        </form>
+        {% endif %}
+        {% if active_project %}
+        <form method="POST" action="{{ url_for('dddm.refresh_data', project_id=active_project.id) }}">
+        {% else %}
+        <form method="POST" action="{{ url_for('dddm.refresh_data') }}">
+        {% endif %}
+            <button class="btn btn-outline-info">
+                <i class="bi bi-arrow-repeat me-2"></i>Refresh Data Otomatis
+            </button>
+        </form>
+        {% if active_project %}
+        <a href="{{ url_for('dddm.dashboard_api', project_id=active_project.id) }}" class="btn btn-outline-primary">
+        {% else %}
+        <a href="{{ url_for('dddm.dashboard_api') }}" class="btn btn-outline-primary">
+        {% endif %}
+            <i class="bi bi-braces me-2"></i>API JSON
+        </a>
+    </div>
+</div>
+
+{% if status %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>Status: {{ status|replace('-', ' ')|title }}
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">{{ alternative_label }}</div>
+            <div id="kpi-reactor-count" class="value">{{ dashboard.kpis.reactor_count }}</div>
+            <span class="badge bg-primary">{{ 'Kasus Proyek' if is_project_dashboard else 'Gen IV' }}</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">{{ 'Data Tren Terbaru' if is_project_dashboard else 'Demand Terbaru' }}</div>
+            <div id="kpi-latest-demand" class="value">{{ dashboard.kpis.latest_demand_twh }}</div>
+            <span class="text-muted small">{{ 'nilai tren' if is_project_dashboard else 'TWh' }}</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">{{ 'Proyeksi Tren 2040' if is_project_dashboard else 'Forecast 2040' }}</div>
+            <div id="kpi-forecast-2040" class="value">{{ dashboard.kpis.forecast_2040_twh }}</div>
+            <span class="text-muted small">{{ 'baseline' if is_project_dashboard else 'TWh baseline' }}</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">{{ 'Estimasi Kebutuhan' if is_project_dashboard else 'Kapasitas Nuklir' }}</div>
+            <div id="kpi-nuclear-capacity" class="value">{{ dashboard.kpis.nuclear_capacity_gw }}</div>
+            <span class="text-muted small">{{ 'indikatif' if is_project_dashboard else 'GW indikatif' }}</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">{{ 'Rata-rata Skor' if is_project_dashboard else 'Rata-rata Readiness' }}</div>
+            <div id="kpi-average-readiness" class="value">{{ dashboard.kpis.average_readiness }}</div>
+            <span class="text-muted small">Skor 0-100</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="kpi-tile">
+            <div class="text-muted small">Risiko Terendah</div>
+            <div id="kpi-lowest-risk-reactor" class="fw-bold mt-2">{{ dashboard.kpis.lowest_risk_reactor }}</div>
+            <span id="kpi-lowest-risk-score" class="badge bg-success mt-2">{{ dashboard.kpis.lowest_risk_score }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-cloud-arrow-up me-2"></i>Import Data {{ 'Proyek' if is_project_dashboard else 'Big Data' }}
+            </div>
+            <div class="card-body">
+                {% if active_project %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_file', project_id=active_project.id) }}" enctype="multipart/form-data" class="mb-3">
+                {% else %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_file') }}" enctype="multipart/form-data" class="mb-3">
+                {% endif %}
+                    <label class="form-label">CSV atau Excel (.xlsx)</label>
+                    <select name="dataset" class="form-select mb-2">
+                        <option value="reactor_data">{{ data_option_label }}</option>
+                        <option value="energy_demand">{{ trend_option_label }}</option>
+                    </select>
+                    <input type="file" name="file" class="form-control mb-2" accept=".csv,.xlsx">
+                    <button class="btn btn-primary w-100">
+                        <i class="bi bi-upload me-2"></i>Import File
+                    </button>
+                </form>
+                {% if active_project %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_api', project_id=active_project.id) }}" class="mb-3">
+                {% else %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_api') }}" class="mb-3">
+                {% endif %}
+                    <label class="form-label">API JSON</label>
+                    <select name="dataset" class="form-select mb-2">
+                        <option value="reactor_data">{{ data_option_label }}</option>
+                        <option value="energy_demand">{{ trend_option_label }}</option>
+                    </select>
+                    <input type="url" name="api_url" class="form-control mb-2" placeholder="https://example.com/data.json">
+                    <button class="btn btn-outline-primary w-100">
+                        <i class="bi bi-plug me-2"></i>Tarik dari API
+                    </button>
+                </form>
+                {% if active_project %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_database', project_id=active_project.id) }}" class="mb-3">
+                {% else %}
+                <form data-import-form="true" method="POST" action="{{ url_for('dddm.import_database') }}" class="mb-3">
+                {% endif %}
+                    <label class="form-label">SQLite Database</label>
+                    <select name="dataset" class="form-select mb-2">
+                        <option value="reactor_data">{{ data_option_label }}</option>
+                        <option value="energy_demand">{{ trend_option_label }}</option>
+                    </select>
+                    <input type="text" name="sqlite_path" class="form-control mb-2" placeholder="instance/data.db">
+                    <textarea name="query" class="form-control mb-2" rows="2" placeholder="{{ 'SELECT * FROM alternative_metrics' if is_project_dashboard else 'SELECT * FROM reactor_metrics' }}"></textarea>
+                    <button class="btn btn-outline-primary w-100">
+                        <i class="bi bi-database me-2"></i>Import Database
+                    </button>
+                </form>
+                {% if active_project %}
+                <form method="POST" action="{{ url_for('dddm.reset_data', project_id=active_project.id) }}">
+                {% else %}
+                <form method="POST" action="{{ url_for('dddm.reset_data') }}">
+                {% endif %}
+                    <button class="btn btn-outline-danger w-100">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Dataset {{ 'Proyek' if is_project_dashboard else 'Contoh' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-trophy me-2"></i>Ranking {{ 'Alternatif Proyek' if is_project_dashboard else 'Real-Time Hybrid' }} CPI + PROMETHEE II + Yager
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>{{ item_label }}</th>
+                                <th>Hybrid</th>
+                                <th>CPI</th>
+                                <th>PROMETHEE</th>
+                                <th>Yager</th>
+                                <th>Risiko</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-body">
+                            {% for item in dashboard.decision.ranking %}
+                            <tr>
+                                <td><span class="decision-rank {{ 'bg-success text-white' if item.rank == 1 else 'bg-light text-dark' }}">{{ item.rank }}</span></td>
+                                <td>
+                                    <strong>{{ item.reactor }}</strong>
+                                    <div class="small text-muted">{{ item.recommendation }}</div>
+                                </td>
+                                <td><strong>{{ item.hybrid_score }}</strong></td>
+                                <td>{{ item.cpi_score }}</td>
+                                <td>{{ item.promethee_score }}</td>
+                                <td>{{ item.yager_score }}</td>
+                                <td><span class="badge {{ 'bg-success' if item.risk_level == 'Rendah' else 'bg-warning text-dark' if item.risk_level == 'Sedang' else 'bg-danger' }}">{{ item.risk_level }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-graph-up-arrow me-2"></i>{{ 'Trend dan Proyeksi Data Pendukung Proyek' if is_project_dashboard else 'Trend dan Forecasting Kebutuhan Energi Indonesia' }}
+            </div>
+            <div class="card-body">
+                <div class="chart-box">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+                <div class="alert alert-light border mt-3 mb-0">
+                    CAGR historis {{ (dashboard.trend.cagr * 100)|round(2) }}%, arah tren {{ dashboard.trend.direction }}, slope {{ dashboard.trend.slope }} {{ 'nilai/tahun' if is_project_dashboard else 'TWh/tahun' }}.
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-white">
+                <i class="bi bi-shield-exclamation me-2"></i>Analisis Risiko
+            </div>
+            <div class="card-body">
+                <div class="chart-box small-chart">
+                    <canvas id="riskChart"></canvas>
+                </div>
+                <div class="list-group list-group-flush mt-3">
+                    {% for item in dashboard.risk[:3] %}
+                    <div class="list-group-item px-0">
+                        <strong>{{ item.reactor }}</strong>
+                        <div class="small text-muted">Driver utama: {{ item.drivers|join(', ') }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-bar-chart-steps me-2"></i>Analisis Skenario
+            </div>
+            <div class="card-body">
+                <div class="chart-box">
+                    <canvas id="scenarioChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-clipboard2-pulse me-2"></i>{{ 'Rekomendasi Keputusan Proyek' if is_project_dashboard else 'Rekomendasi Kebijakan Energi Nasional' }}
+            </div>
+            <div class="card-body">
+                {% for key, scenario in dashboard.scenarios.items() %}
+                {% if scenario.ranking %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between gap-3">
+                        <strong>{{ scenario.label }}</strong>
+                        <span class="badge bg-primary">{{ scenario.ranking[0].reactor }}</span>
+                    </div>
+                    <p class="text-muted mb-0 small">{{ scenario.policy_focus }}</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% if dashboard.decision.ranking %}
+                <div class="alert alert-success mb-0">
+                    Prioritas saat ini: <strong>{{ dashboard.decision.ranking[0].reactor }}</strong> sebagai kandidat awal berbasis skor hybrid dan risiko adaptif.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <strong><i class="bi bi-hdd-stack me-2"></i>Data Source dan Governance</strong>
+            <div class="small text-secondary">Total baris alternatif: <span id="dashboard-row-total">{{ dashboard.kpis.reactor_count }}</span>, tren: <span id="dashboard-demand-row-total">{{ dashboard.kpis.demand_row_count }}</span></div>
+        </div>
+        <span id="dashboard-last-updated" class="text-muted small" data-raw="{{ dashboard.last_updated }}">Update terakhir: {{ dashboard.last_updated }}</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Sumber</th>
+                        <th>Tipe</th>
+                        <th>Baris</th>
+                        <th>Kolom</th>
+                        <th>Imported At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for source in dashboard.sources %}
+                    <tr>
+                        <td>{{ source.source_name }}</td>
+                        <td>{{ source.source_type }}</td>
+                        <td>{{ source.row_count }}</td>
+                        <td>{{ source.columns|join(', ') }}</td>
+                        <td class="source-imported-at" data-raw="{{ source.imported_at }}">{{ source.imported_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function formatRealtimeTimestamp(value) {
+    const date = value ? new Date(value) : new Date();
+    if (Number.isNaN(date.getTime())) {
+        return 'Belum tersedia';
+    }
+
+    const diffSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    if (diffSeconds < 60) {
+        return `${diffSeconds} detik lalu`;
+    }
+
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) {
+        return `${diffMinutes} menit lalu`;
+    }
+
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) {
+        return `${diffHours} jam lalu`;
+    }
+
+    return date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+}
+
+function updateRealtimeTimestamps() {
+    const header = document.getElementById('dashboard-last-updated');
+    if (header) {
+        header.textContent = 'Update terakhir: ' + formatRealtimeTimestamp(header.dataset.raw);
+    }
+
+    document.querySelectorAll('.source-imported-at').forEach((cell) => {
+        cell.textContent = formatRealtimeTimestamp(cell.dataset.raw);
+    });
+}
+
+updateRealtimeTimestamps();
+setInterval(updateRealtimeTimestamps, 1000);
+</script>
+<script>
+const dashboard = {{ dashboard|tojson }};
+const isProjectDashboard = {{ 'true' if active_project else 'false' }};
+const itemLabel = {{ ('Alternatif' if active_project else 'Reaktor')|tojson }};
+let forecastChart = null;
+let riskChart = null;
+let scenarioChart = null;
+
+function updateDashboardTimestamps() {
+    const header = document.getElementById('dashboard-last-updated');
+    if (header) {
+        header.textContent = 'Update terakhir: ' + formatRealtimeTimestamp(header.dataset.raw);
+    }
+}
+
+function buildRankingBody(ranking) {
+    const rows = ranking.map(item => {
+        const badgeClass = item.risk_level === 'Rendah' ? 'bg-success' : item.risk_level === 'Sedang' ? 'bg-warning text-dark' : 'bg-danger';
+        return `
+            <tr>
+                <td><span class="decision-rank ${item.rank === 1 ? 'bg-success text-white' : 'bg-light text-dark'}">${item.rank}</span></td>
+                <td>
+                    <strong>${item.reactor}</strong>
+                    <div class="small text-muted">${item.recommendation}</div>
+                </td>
+                <td><strong>${item.hybrid_score}</strong></td>
+                <td>${item.cpi_score}</td>
+                <td>${item.promethee_score}</td>
+                <td>${item.yager_score}</td>
+                <td><span class="badge ${badgeClass}">${item.risk_level}</span></td>
+            </tr>
+        `;
+    });
+    return rows.join('');
+}
+
+function buildSourcesBody(sources) {
+    return sources.map(source => `
+        <tr>
+            <td>${source.source_name}</td>
+            <td>${source.source_type}</td>
+            <td>${source.row_count}</td>
+            <td>${source.columns.join(', ')}</td>
+            <td class="source-imported-at" data-raw="${source.imported_at}">${formatRealtimeTimestamp(source.imported_at)}</td>
+        </tr>
+    `).join('');
+}
+
+function rebuildCharts(payload) {
+    const historicalYears = payload.energy_rows.map(row => row.year);
+    const historicalDemand = payload.energy_rows.map(row => row.demand_twh);
+    const forecastYears = payload.forecast.series.map(row => row.year);
+
+    forecastChart.data.labels = historicalYears.concat(forecastYears);
+    forecastChart.data.datasets[0].data = historicalDemand.concat(Array(forecastYears.length).fill(null));
+    forecastChart.data.datasets[1].data = Array(historicalYears.length).fill(null).concat(payload.forecast.series.map(row => row.baseline_twh));
+    forecastChart.data.datasets[2].data = Array(historicalYears.length).fill(null).concat(payload.forecast.series.map(row => row.high_growth_twh));
+    forecastChart.data.datasets[3].data = Array(historicalYears.length).fill(null).concat(payload.forecast.series.map(row => row.efficiency_twh));
+    forecastChart.update();
+
+    riskChart.data.labels = payload.risk.map(row => row.reactor);
+    riskChart.data.datasets[0].data = payload.risk.map(row => row.risk_score);
+    riskChart.update();
+
+    const scenarioLabels = Object.values(payload.scenarios).map(item => item.label);
+    const scenarioScores = Object.values(payload.scenarios).map(item => item.ranking[0].score);
+    scenarioChart.data.labels = scenarioLabels;
+    scenarioChart.data.datasets[0].data = scenarioScores;
+    scenarioChart.update();
+}
+
+function updateDashboardValues(payload) {
+    document.getElementById('dashboard-last-updated').dataset.raw = payload.last_updated;
+    document.getElementById('dashboard-last-updated').textContent = 'Update terakhir: ' + formatRealtimeTimestamp(payload.last_updated);
+    document.getElementById('dashboard-row-total').textContent = payload.kpis.reactor_count;
+    document.getElementById('dashboard-demand-row-total').textContent = payload.kpis.demand_row_count;
+    document.getElementById('kpi-reactor-count').textContent = payload.kpis.reactor_count;
+    document.getElementById('kpi-latest-demand').textContent = payload.kpis.latest_demand_twh;
+    document.getElementById('kpi-forecast-2040').textContent = payload.kpis.forecast_2040_twh;
+    document.getElementById('kpi-nuclear-capacity').textContent = payload.kpis.nuclear_capacity_gw;
+    document.getElementById('kpi-average-readiness').textContent = payload.kpis.average_readiness;
+    document.getElementById('kpi-lowest-risk-reactor').textContent = payload.kpis.lowest_risk_reactor;
+    document.getElementById('kpi-lowest-risk-score').textContent = payload.kpis.lowest_risk_score;
+    const rankingBody = document.getElementById('ranking-body');
+    if (rankingBody) {
+        rankingBody.innerHTML = buildRankingBody(payload.decision.ranking);
+    }
+}
+
+function updateSourcesTable(payload) {
+    const body = document.getElementById('sources-body');
+    if (body) {
+        body.innerHTML = buildSourcesBody(payload.sources);
+    }
+}
+
+function updateDashboard(payload) {
+    window.dashboard = payload;
+    document.querySelector('#dashboard-row-total').textContent = payload.kpis.reactor_count;
+    document.querySelector('#dashboard-demand-row-total').textContent = payload.kpis.demand_row_count;
+    updateDashboardValues(payload);
+    updateSourcesTable(payload);
+    rebuildCharts(payload);
+}
+
+function showAlert(message, type = 'success') {
+    const alertWrapper = document.createElement('div');
+    alertWrapper.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+    alertWrapper.style.zIndex = 1050;
+    alertWrapper.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    document.body.appendChild(alertWrapper);
+    setTimeout(() => alertWrapper.classList.remove('show'), 4000);
+    setTimeout(() => alertWrapper.remove(), 5000);
+}
+
+function bindImportForms() {
+    document.querySelectorAll('form[data-import-form="true"]').forEach(form => {
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalHtml = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Mengimpor...';
+
+            try {
+                const formData = new FormData(form);
+                formData.append('ajax', '1');
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const payload = await response.json();
+                updateDashboard(payload);
+                showAlert('Import data berhasil dan dashboard diperbarui.', 'success');
+            } catch (error) {
+                showAlert('Import data gagal: ' + error.message, 'danger');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalHtml;
+            }
+        });
+    });
+}
+
+function initializeDashboard() {
+    const historicalYears = dashboard.energy_rows.map(row => row.year);
+    const historicalDemand = dashboard.energy_rows.map(row => row.demand_twh);
+    const forecastYears = dashboard.forecast.series.map(row => row.year);
+
+    forecastChart = new Chart(document.getElementById('forecastChart'), {
+        type: 'line',
+        data: {
+            labels: historicalYears.concat(forecastYears),
+            datasets: [
+                {
+                    label: 'Historis',
+                    data: historicalDemand.concat(Array(forecastYears.length).fill(null)),
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                    tension: 0.25,
+                },
+                {
+                    label: isProjectDashboard ? 'Baseline Proyeksi' : 'Baseline Forecast',
+                    data: Array(historicalYears.length).fill(null).concat(dashboard.forecast.series.map(row => row.baseline_twh)),
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                    tension: 0.25,
+                },
+                {
+                    label: 'High Growth',
+                    data: Array(historicalYears.length).fill(null).concat(dashboard.forecast.series.map(row => row.high_growth_twh)),
+                    borderColor: '#dc2626',
+                    borderDash: [5, 5],
+                    tension: 0.25,
+                },
+                {
+                    label: 'Efisiensi',
+                    data: Array(historicalYears.length).fill(null).concat(dashboard.forecast.series.map(row => row.efficiency_twh)),
+                    borderColor: '#7c3aed',
+                    borderDash: [3, 5],
+                    tension: 0.25,
+                }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    riskChart = new Chart(document.getElementById('riskChart'), {
+        type: 'bar',
+        data: {
+            labels: dashboard.risk.map(row => row.reactor),
+            datasets: [{
+                label: 'Skor Risiko',
+                data: dashboard.risk.map(row => row.risk_score),
+                backgroundColor: ['#16a34a', '#22c55e', '#f59e0b', '#f97316', '#ef4444', '#991b1b']
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { min: 0, max: 1 } }
+        }
+    });
+
+    const scenarioLabels = Object.values(dashboard.scenarios).map(item => item.label);
+    const scenarioScores = Object.values(dashboard.scenarios).map(item => item.ranking[0].score);
+
+    scenarioChart = new Chart(document.getElementById('scenarioChart'), {
+        type: 'bar',
+        data: {
+            labels: scenarioLabels,
+            datasets: [{
+                label: 'Skor pemenang skenario',
+                data: scenarioScores,
+                backgroundColor: ['#2563eb', '#16a34a', '#f59e0b', '#7c3aed']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        afterLabel: context => itemLabel + ': ' + Object.values(dashboard.scenarios)[context.dataIndex].ranking[0].reactor
+                    }
+                }
+            },
+            scales: { y: { min: 0, max: 1 } }
+        }
+    });
+
+    bindImportForms();
+}
+
+initializeDashboard();
+</script>
+{% endblock %}

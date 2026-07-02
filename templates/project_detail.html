@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - Detail Proyek{% endblock %}
+
+{% block extra_head %}
+<style>
+    .flow-guide {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .flow-step-card {
+        position: relative;
+        min-height: 166px;
+        padding: 18px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.82);
+    }
+
+    .flow-step-card.completed {
+        border-color: rgba(16, 185, 129, 0.45);
+        background: rgba(236, 253, 245, 0.9);
+    }
+
+    .flow-step-card.active {
+        border-color: rgba(99, 102, 241, 0.55);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .flow-step-number {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: white;
+        background: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .flow-step-card.completed .flow-step-number {
+        background: var(--accent-color);
+    }
+
+    .flow-step-card.locked {
+        opacity: 0.7;
+    }
+
+    .flow-step-card.locked .flow-step-number {
+        background: #94a3b8;
+    }
+
+    .flow-step-card h6 {
+        min-height: 40px;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+
+    .flow-step-card p {
+        min-height: 48px;
+        margin-bottom: 14px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .method-group {
+        border-top: 1px solid var(--border-color);
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    @media (max-width: 1200px) {
+        .flow-guide {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .flow-guide {
+            grid-template-columns: 1fr;
+        }
+
+        .flow-step-card {
+            min-height: auto;
+        }
+
+        .flow-step-card h6,
+        .flow-step-card p {
+            min-height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Beranda</a></li>
+                <li class="breadcrumb-item active">{{ project.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    <i class="bi bi-folder me-2 text-primary"></i>{{ project.name }}
+                </h1>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-person-badge me-1"></i>Pemilik: {{ project.creator_name or 'Tidak diketahui' }}
+                    <span class="mx-2">|</span>
+                    Kelola kriteria, alternatif, dan analisis proyek Anda
+                </p>
+            </div>
+            <div class="text-end">
+                <div class="d-flex gap-2">
+                    <div class="badge bg-primary fs-6 px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i>{{ project.criteria|length }} Kriteria
+                    </div>
+                    <div class="badge bg-info fs-6 px-3 py-2">
+                        <i class="bi bi-diagram-3 me-1"></i>{{ project.alternatives|length }} Alternatif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Kriteria Section -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check me-2"></i>Kriteria Penilaian
+                </h5>
+                <a href="{{ url_for('add_criteria', project_id=project.id) }}" class="btn btn-light btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>Tambah
+                </a>
+            </div>
+            <div class="card-body">
+                {% if project.criteria %}
+                <div class="list-group list-group-flush">
+                    {% for criterion in project.criteria %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle text-success me-3"></i>
+                            <div>
+                                <strong>{{ criterion.name }}</strong>
+                                {% if project.alternatives %}
+                                <br>
+                                <small class="text-muted">
+                                    <a href="{{ url_for('compare_alternatives', project_id=project.id, criterion_id=criterion.id) }}"
+                                       class="text-decoration-none">
+                                        <i class="bi bi-arrow-left-right me-1"></i>Bandingkan Alternatif
+                                    </a>
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark">{{ loop.index }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-list-check display-4 text-muted mb-3"></i>
+                    <h6 class="text-muted">Belum ada kriteria</h6>
+                    <p class="text-muted small mb-3">Tambahkan kriteria penilaian untuk proyek ini</p>
+                    <a href="{{ url_for('add_criteria', project_id=project.id) }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Tambah Kriteria
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Alternatif Section -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-diagram-3 me-2"></i>Alternatif Pilihan
+                </h5>
+                <a href="{{ url_for('add_alternatives', project_id=project.id) }}" class="btn btn-light btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>Tambah
+                </a>
+            </div>
+            <div class="card-body">
+                {% if project.alternatives %}
+                <div class="list-group list-group-flush">
+                    {% for alternative in project.alternatives %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-circle text-info me-3"></i>
+                            <strong>{{ alternative.name }}</strong>
+                        </div>
+                        <span class="badge bg-light text-dark">{{ loop.index }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-diagram-3 display-4 text-muted mb-3"></i>
+                    <h6 class="text-muted">Belum ada alternatif</h6>
+                    <p class="text-muted small mb-3">Tambahkan alternatif pilihan untuk proyek ini</p>
+                    <a href="{{ url_for('add_alternatives', project_id=project.id) }}" class="btn btn-info">
+                        <i class="bi bi-plus-circle me-1"></i>Tambah Alternatif
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-gear me-2"></i>Langkah Selanjutnya
+                </h5>
+
+                {% set has_criteria = project.criteria|length > 0 %}
+                {% set has_alternatives = project.alternatives|length > 0 %}
+                {% set ready_for_comparison = has_criteria and has_alternatives %}
+
+                <div class="alert alert-info border-0 mb-4">
+                    <div class="d-flex gap-3">
+                        <i class="bi bi-signpost-2 fs-4"></i>
+                        <div>
+                            <strong>Ikuti alur dari kiri ke kanan.</strong>
+                            Mulai dari data dasar, lanjutkan perbandingan, lalu buka hasil metode. Tombol yang belum waktunya dipakai akan diarahkan setelah data prasyaratnya lengkap.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-guide">
+                    <div class="flow-step-card completed">
+                        <span class="flow-step-number"><i class="bi bi-check"></i></span>
+                        <h6>Project Dibuat</h6>
+                        <p>Nama project sudah siap sebagai wadah studi kasus keputusan.</p>
+                        <span class="badge bg-success">Selesai</span>
+                    </div>
+
+                    <div class="flow-step-card {{ 'completed' if has_criteria else 'active' }}">
+                        <span class="flow-step-number">
+                            {% if has_criteria %}<i class="bi bi-check"></i>{% else %}2{% endif %}
+                        </span>
+                        <h6>Tambah Kriteria</h6>
+                        <p>Masukkan faktor penilaian seperti harga, kualitas, jarak, risiko, atau manfaat.</p>
+                        <a href="{{ url_for('add_criteria', project_id=project.id) }}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-list-check me-1"></i>{{ 'Kelola Kriteria' if has_criteria else 'Mulai dari Sini' }}
+                        </a>
+                    </div>
+
+                    <div class="flow-step-card {{ 'completed' if has_alternatives else ('active' if has_criteria else 'locked') }}">
+                        <span class="flow-step-number">
+                            {% if has_alternatives %}<i class="bi bi-check"></i>{% else %}3{% endif %}
+                        </span>
+                        <h6>Tambah Alternatif</h6>
+                        <p>Masukkan pilihan yang akan dibandingkan, misalnya produk, lokasi, calon, atau layanan.</p>
+                        <a href="{{ url_for('add_alternatives', project_id=project.id) }}" class="btn btn-info btn-sm w-100 {{ '' if has_criteria else 'disabled' }}">
+                            <i class="bi bi-diagram-3 me-1"></i>{{ 'Kelola Alternatif' if has_alternatives else 'Tambah Alternatif' }}
+                        </a>
+                    </div>
+
+                    <div class="flow-step-card {{ 'active' if ready_for_comparison else 'locked' }}">
+                        <span class="flow-step-number">4</span>
+                        <h6>Isi Perbandingan</h6>
+                        <p>Bandingkan kriteria, lalu bandingkan alternatif pada setiap kriteria.</p>
+                        <a href="{{ url_for('compare_criteria', project_id=project.id) }}" class="btn btn-warning btn-sm w-100 {{ '' if has_criteria else 'disabled' }}">
+                            <i class="bi bi-arrow-left-right me-1"></i>Bandingkan Kriteria
+                        </a>
+                    </div>
+
+                    <div class="flow-step-card {{ 'active' if ready_for_comparison else 'locked' }}">
+                        <span class="flow-step-number">5</span>
+                        <h6>Lihat Hasil</h6>
+                        <p>Buka AHP terlebih dahulu, lalu validasi dengan metode tambahan bila diperlukan.</p>
+                        <a href="{{ url_for('results', project_id=project.id) }}" class="btn btn-success btn-sm w-100 {{ '' if ready_for_comparison else 'disabled' }}">
+                            <i class="bi bi-bar-chart-line me-1"></i>Hasil AHP
+                        </a>
+                    </div>
+                </div>
+
+                {% if ready_for_comparison %}
+                <div class="alert alert-warning border-0 mb-4">
+                    <div class="d-flex gap-3">
+                        <i class="bi bi-exclamation-triangle fs-4"></i>
+                        <div>
+                            <strong>Jangan lupa:</strong> setelah membandingkan kriteria, buka tautan
+                            <strong>Bandingkan Alternatif</strong> pada setiap kriteria di daftar atas. Hasil metode akan lebih bermakna jika semua perbandingan sudah diisi.
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    {% if not project.criteria %}
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('add_criteria', project_id=project.id) }}" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle me-2"></i>Tambah Kriteria
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if not project.alternatives %}
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('add_alternatives', project_id=project.id) }}" class="btn btn-info w-100">
+                            <i class="bi bi-plus-circle me-2"></i>Tambah Alternatif
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if project.criteria %}
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('compare_criteria', project_id=project.id) }}" class="btn btn-warning w-100">
+                            <i class="bi bi-arrow-left-right me-2"></i>Bandingkan Kriteria
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('direct_input', project_id=project.id) }}" class="btn btn-success w-100" title="Input nilai alternatif langsung tanpa perbandingan pairwise">
+                            <i class="bi bi-grid-3x3-gap me-2"></i>Input Langsung
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if project.criteria and project.alternatives %}
+                <div class="method-group">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                <i class="bi bi-grid-3x3-gap me-2"></i>Metode Analisis
+                            </h6>
+                            <p class="text-muted small mb-0">Gunakan setelah data dasar dan perbandingan utama diisi.</p>
+                        </div>
+                        <span class="badge bg-primary">Siap Dianalisis</span>
+                    </div>
+                    <div class="row g-3">
+                    {% if project.criteria and project.alternatives %}
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('results', project_id=project.id) }}" class="btn btn-success w-100" 
+                           data-bs-toggle="tooltip" 
+                           title="Analytical Hierarchy Process - Metode utama dengan perbandingan berpasangan">
+                            <i class="bi bi-bar-chart-line me-2"></i>Hasil AHP
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('hybrid_input', project_id=project.id) }}" class="btn btn-success w-100" 
+                           style="background: linear-gradient(135deg, #16a34a, #15803d); border: none;"
+                           data-bs-toggle="tooltip" 
+                           title="Model Hybrid - Kombinasi beberapa metode untuk hasil yang lebih akurat">
+                            <i class="bi bi-bezier2 me-2"></i>Model Hybrid
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('dddm.project_dashboard', project_id=project.id) }}" class="btn btn-dark w-100"
+                           data-bs-toggle="tooltip"
+                           title="DDDM Big Data Analytics - Import data, forecasting, risiko, skenario, dan ranking real-time">
+                            <i class="bi bi-cpu me-2"></i>DDDM Analytics
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('mpe_results', project_id=project.id) }}" class="btn btn-primary w-100"
+                           data-bs-toggle="tooltip" 
+                           title="Multi-Attribute Performance Evaluation - Evaluasi kinerja multi-atribut">
+                            <i class="bi bi-activity me-2"></i>Hasil MPE
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('bayes_results', project_id=project.id) }}" class="btn btn-info w-100 text-white"
+                           data-bs-toggle="tooltip" 
+                           title="Bayesian Decision Analysis - Analisis keputusan berbasis probabilitas Bayes">
+                            <i class="bi bi-calculator me-2"></i>Hasil Bayes
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('cpi_results', project_id=project.id) }}" class="btn btn-warning w-100 text-white"
+                           data-bs-toggle="tooltip" 
+                           title="Composite Performance Index - Indeks kinerja komposit dengan berbagai metode">
+                            <i class="bi bi-bar-chart-fill me-2"></i>Hasil CPI
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('saw_input', project_id=project.id) }}" class="btn btn-primary w-100" 
+                           style="background: linear-gradient(135deg, #06b6d4, #0891b2); border: none;"
+                           data-bs-toggle="tooltip" 
+                           title="Simple Additive Weighting - Penjumlahan terbobot sederhana">
+                            <i class="bi bi-arrow-down-up me-2"></i>SAW
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('promethee_input', project_id=project.id) }}" class="btn btn-warning w-100 text-white"
+                           data-bs-toggle="tooltip" 
+                           title="PROMETHEE II - Preference Ranking Organization Method for Enrichment Evaluation">
+                            <i class="bi bi-diagram-2 me-2"></i>PROMETHEE II
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('yager_input', project_id=project.id) }}" class="btn btn-primary w-100" 
+                           style="background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none;"
+                           data-bs-toggle="tooltip" 
+                           title="Yager KMKK - Metode pakar dengan Key Multi-Criteria Key">
+                            <i class="bi bi-people-fill me-2"></i>Yager KMKK
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <a href="{{ url_for('method_comparison', project_id=project.id) }}" class="btn btn-dark w-100"
+                           data-bs-toggle="tooltip" 
+                           title="Perbandingan Metode - Analisis komparatif semua metode yang tersedia">
+                            <i class="bi bi-columns-gap me-2"></i>Perbandingan
+                        </a>
+                    </div>
+                    {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips for method buttons
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}
